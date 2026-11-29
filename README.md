@@ -99,6 +99,8 @@ REDIS_PORT=6380
 JWT_SECRET=<any test secret>
 KOFI_VERIFICATION_TOKEN=<any test token>
 ADMIN_TELEGRAM_ID=<any id>
+# Optional: BACKUP_NOTIFY_MODE=all | error-only | none (default all) — controls
+# the Telegram notifications sent by `npm run backup:upload` / `backup:cleanup`
 # Dummies are fine: tests mock Mistral and Telegram
 MISTRAL_API_KEY=dummy
 TELEGRAM_BOT_TOKEN=dummy

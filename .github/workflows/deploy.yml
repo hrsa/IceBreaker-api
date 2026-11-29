@@ -105,6 +105,7 @@ jobs:
         run: |
           cat > .env << EOF
           APP_ENV=${{ secrets.APP_ENV }}
+          BACKUP_NOTIFY_MODE=all
           APP_PORT=${{ secrets.APP_PORT }}
           HOST=${{ secrets.HOST }}
           ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
@@ -152,6 +153,7 @@ jobs:
         run: |
           cat > .env.test << EOF
           APP_ENV=testing
+          BACKUP_NOTIFY_MODE=all
           APP_PORT=${{ secrets.APP_PORT }}
           HOST=${{ secrets.HOST }}
           ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
@@ -318,6 +320,7 @@ jobs:
         run: |
           cat > .env << EOF
           APP_ENV=production
+          BACKUP_NOTIFY_MODE=error-only
           APP_PORT=${{ secrets.APP_PORT }}
           APP_URL=${{ secrets.APP_URL }}
           LOGO_URL=${{ secrets.LOGO_URL }}
