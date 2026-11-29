@@ -23,7 +23,8 @@ async function bootstrap() {
     prefix: "/assets/",
   });
 
-  app.enableCors();
+  const corsOrigin = configService.get<string>("CORS_ORIGIN", "*");
+  app.enableCors({ origin: corsOrigin === "*" ? true : corsOrigin.split(",").map(origin => origin.trim()) });
   const bot = app.get<Telegraf<Context>>(getBotToken());
   app.use(bot.webhookCallback(configService.get<string>("TELEGRAM_BOT_HOOK_PATH", "/tg-webhook")));
 
