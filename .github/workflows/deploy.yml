@@ -430,7 +430,7 @@ jobs:
             
             echo "Waiting for application to be healthy..."
             timeout=120
-            until curl -s -f http://${HOST:-localhost}/api/ > /dev/null || [ $timeout -le 0 ]
+            until curl -s -f http://${HOST:-localhost}/api/health > /dev/null || [ $timeout -le 0 ]
             do
               sleep 2
               ((timeout-=2))

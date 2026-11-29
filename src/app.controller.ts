@@ -15,6 +15,11 @@ export class AppController {
     return this.appService.getHello();
   }
 
+  @Get("health")
+  health(): { status: string; timestamp: string } {
+    return { status: "ok", timestamp: new Date().toISOString() };
+  }
+
   @Get("coffee")
   getBuyCoffee(@Query("coffee") coffee: string, @Res() res: Response): void {
     this.appService.logCoffee(coffee);
