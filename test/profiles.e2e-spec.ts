@@ -8,7 +8,7 @@ import { testUsers } from "./seeders/test-data.seeder";
 import { Profile } from "../src/profiles/entities/profile.entity";
 import { Card } from "../src/cards/entities/card.entity";
 import { Category } from "../src/categories/entities/category.entity";
-import { CardPreference, CardStatus } from "../src/card-preferences/entitites/card-preference.entity";
+import { CardPreference, CardStatus } from "../src/card-preferences/entities/card-preference.entity";
 
 describe("Profiles API (e2e)", () => {
   let app: INestApplication<App>;

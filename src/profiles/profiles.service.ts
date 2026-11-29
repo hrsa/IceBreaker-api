@@ -4,7 +4,7 @@ import { Repository } from "typeorm";
 import { Profile } from "./entities/profile.entity";
 import { CreateProfileDto } from "./dto/create-profile.dto";
 import { UpdateProfileDto } from "./dto/update-profile.dto";
-import { CardPreference, CardStatus } from "../card-preferences/entitites/card-preference.entity";
+import { CardPreference, CardStatus } from "../card-preferences/entities/card-preference.entity";
 
 @Injectable()
 export class ProfilesService {

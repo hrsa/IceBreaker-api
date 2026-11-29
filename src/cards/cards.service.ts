@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Card } from "./entities/card.entity";
 import { Repository } from "typeorm";
-import { CardPreference, CardStatus } from "../card-preferences/entitites/card-preference.entity";
+import { CardPreference, CardStatus } from "../card-preferences/entities/card-preference.entity";
 import { CreateCardDto } from "./dto/create-card.dto";
 import { CategoriesService } from "../categories/categories.service";
 import { UpdateCardDto } from "./dto/update-card.dto";

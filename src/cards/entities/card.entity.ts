@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn } from "typeorm";
 import { Category } from "../../categories/entities/category.entity";
-import { CardPreference } from "../../card-preferences/entitites/card-preference.entity";
+import { CardPreference } from "../../card-preferences/entities/card-preference.entity";
 
 @Entity()
 export class Card {

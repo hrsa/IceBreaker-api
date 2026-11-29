@@ -1,9 +1,9 @@
 # IceMelter
 
 <p align="center">
-  <img src="https://img.shields.io/badge/NestJS-11-red.svg" alt="NestJS Version" />
+  <img src="https://img.shields.io/badge/NestJS-12-red.svg" alt="NestJS Version" />
   <img src="https://img.shields.io/badge/Telegraf-4.16-blue.svg" alt="Telegraf Version" />
-  <img src="https://img.shields.io/badge/TypeORM-0.3-green.svg" alt="TypeORM Version" />
+  <img src="https://img.shields.io/badge/TypeORM-1.x-green.svg" alt="TypeORM Version" />
   <img src="https://img.shields.io/badge/License-CC%20BY--NC%204.0-green.svg" alt="License" />
 </p>
 
@@ -25,7 +25,7 @@ The application provides conversation starters, icebreaker questions, and intera
 
 ## Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js (v24 or higher, see `.node-version`)
 - PostgreSQL
 - Redis
 - Telegram Bot Token (from BotFather)

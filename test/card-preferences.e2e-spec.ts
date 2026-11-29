@@ -9,7 +9,7 @@ import { Profile } from "../src/profiles/entities/profile.entity";
 import { User } from "../src/users/entities/user.entity";
 import { Card } from "../src/cards/entities/card.entity";
 import { Category } from "../src/categories/entities/category.entity";
-import { CardPreference, CardStatus } from "../src/card-preferences/entitites/card-preference.entity";
+import { CardPreference, CardStatus } from "../src/card-preferences/entities/card-preference.entity";
 
 describe("Card Preferences API (e2e)", () => {
   let app: INestApplication<App>;
