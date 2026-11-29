@@ -44,7 +44,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: '24'
+          node-version: '26'
           cache: 'npm'
           cache-dependency-path: 'frontend/package-lock.json'
 
@@ -84,7 +84,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: '24'
+          node-version: '26'
           cache: 'npm'
           cache-dependency-path: 'backend/package-lock.json'
 
@@ -105,6 +105,8 @@ jobs:
         run: |
           cat > .env << EOF
           APP_ENV=${{ secrets.APP_ENV }}
+          BACKUP_NOTIFY_MODE=all
+          APP_URL=${{ secrets.APP_URL }}
           APP_PORT=${{ secrets.APP_PORT }}
           HOST=${{ secrets.HOST }}
           ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
@@ -130,10 +132,8 @@ jobs:
           KOFI_VERIFICATION_TOKEN=${{ secrets.KOFI_VERIFICATION_TOKEN }}
           BUY_COFFEE_LINK=${{ secrets.BUY_COFFEE_LINK }}
           GREETING_PROMPT=${{ secrets.GREETING_PROMPT }}
-          HELLO_GENERATION_PROMPT=${{ secrets.HELLO_GENERATION_PROMPT }}
           GAME_GENERATION_PROMPT=${{ secrets.GAME_GENERATION_PROMPT }}
           TRANSLATION_PROMPT=${{ secrets.TRANSLATION_PROMPT }}
-          OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
           MISTRAL_API_KEY=${{ secrets.MISTRAL_API_KEY }}
           BACKUP_UPLOAD_PROVIDER=${{ secrets.BACKUP_UPLOAD_PROVIDER }}
           BACKUP_UPLOAD_DIRECTORY=${{ secrets.BACKUP_UPLOAD_DIRECTORY }}
@@ -152,6 +152,8 @@ jobs:
         run: |
           cat > .env.test << EOF
           APP_ENV=testing
+          BACKUP_NOTIFY_MODE=all
+          APP_URL=${{ secrets.APP_URL }}
           APP_PORT=${{ secrets.APP_PORT }}
           HOST=${{ secrets.HOST }}
           ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
@@ -177,10 +179,8 @@ jobs:
           KOFI_VERIFICATION_TOKEN=${{ secrets.KOFI_VERIFICATION_TOKEN }}
           BUY_COFFEE_LINK=${{ secrets.BUY_COFFEE_LINK }}
           GREETING_PROMPT=${{ secrets.GREETING_PROMPT }}
-          HELLO_GENERATION_PROMPT=${{ secrets.HELLO_GENERATION_PROMPT }}
           GAME_GENERATION_PROMPT=${{ secrets.GAME_GENERATION_PROMPT }}
           TRANSLATION_PROMPT=${{ secrets.TRANSLATION_PROMPT }}
-          OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
           MISTRAL_API_KEY=${{ secrets.MISTRAL_API_KEY }}
           BACKUP_UPLOAD_PROVIDER=${{ secrets.BACKUP_UPLOAD_PROVIDER }}
           BACKUP_UPLOAD_DIRECTORY=${{ secrets.BACKUP_UPLOAD_DIRECTORY }}
@@ -318,6 +318,7 @@ jobs:
         run: |
           cat > .env << EOF
           APP_ENV=production
+          BACKUP_NOTIFY_MODE=error-only
           APP_PORT=${{ secrets.APP_PORT }}
           APP_URL=${{ secrets.APP_URL }}
           LOGO_URL=${{ secrets.LOGO_URL }}
@@ -346,10 +347,8 @@ jobs:
           KOFI_VERIFICATION_TOKEN=${{ secrets.KOFI_VERIFICATION_TOKEN }}
           BUY_COFFEE_LINK=${{ secrets.BUY_COFFEE_LINK }}
           GREETING_PROMPT=${{ secrets.GREETING_PROMPT }}
-          HELLO_GENERATION_PROMPT=${{ secrets.HELLO_GENERATION_PROMPT }}
           GAME_GENERATION_PROMPT=${{ secrets.GAME_GENERATION_PROMPT }}
           TRANSLATION_PROMPT=${{ secrets.TRANSLATION_PROMPT }}
-          OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
           MISTRAL_API_KEY=${{ secrets.MISTRAL_API_KEY }}
           BACKUP_UPLOAD_PROVIDER=${{ secrets.BACKUP_UPLOAD_PROVIDER }}
           BACKUP_UPLOAD_DIRECTORY=${{ secrets.BACKUP_UPLOAD_DIRECTORY }}
@@ -427,7 +426,7 @@ jobs:
             
             echo "Waiting for application to be healthy..."
             timeout=120
-            until curl -s -f http://${HOST:-localhost}/api/ > /dev/null || [ $timeout -le 0 ]
+            until curl -s -f http://${HOST:-localhost}/api/health > /dev/null || [ $timeout -le 0 ]
             do
               sleep 2
               ((timeout-=2))

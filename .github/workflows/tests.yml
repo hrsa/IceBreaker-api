@@ -13,7 +13,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 26
           cache: "npm"
 
       - name: Install dependencies
@@ -30,7 +30,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 26
           cache: "npm"
 
       - name: Install dependencies
@@ -76,7 +76,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 26
           cache: "npm"
 
       - name: Install dependencies
@@ -112,3 +112,6 @@ jobs:
           OPENAI2_API_KEY: ci-dummy-openai-key
           GAME_GENERATION_PROMPT: YWJjZA==
           TRANSLATION_PROMPT: YWJjZA==
+          GREETING_PROMPT: YWJjZA==
+          APP_URL: https://test.example.com
+          TELEGRAM_BOT_DOMAIN: test.example.com

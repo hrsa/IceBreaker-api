@@ -2,7 +2,7 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
 import { CardPreferencesService } from "../src/card-preferences/card-preferences.service";
-import { CardPreference, CardStatus } from "../src/card-preferences/entitites/card-preference.entity";
+import { CardPreference, CardStatus } from "../src/card-preferences/entities/card-preference.entity";
 import { ProfilesService } from "../src/profiles/profiles.service";
 import { CardsService } from "../src/cards/cards.service";
 

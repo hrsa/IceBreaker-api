@@ -8,7 +8,7 @@ import { Card } from "../src/cards/entities/card.entity";
 import { Category } from "../src/categories/entities/category.entity";
 import { Profile } from "../src/profiles/entities/profile.entity";
 import { User } from "../src/users/entities/user.entity";
-import { CardPreference, CardStatus } from "../src/card-preferences/entitites/card-preference.entity";
+import { CardPreference, CardStatus } from "../src/card-preferences/entities/card-preference.entity";
 import { ConfigService } from "@nestjs/config";
 import * as jwt from "jsonwebtoken";
 import { TestClientHelper } from "./helpers/test-client.helper";

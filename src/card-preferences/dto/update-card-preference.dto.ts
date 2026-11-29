@@ -1,5 +1,5 @@
 import { IsEnum, IsNotEmpty } from "class-validator";
-import { CardStatus } from "../entitites/card-preference.entity";
+import { CardStatus } from "../entities/card-preference.entity";
 import { ApiProperty } from "@nestjs/swagger";
 
 export class UpdateCardPreferenceDto {

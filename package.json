@@ -39,6 +39,7 @@
     "@nestjs/passport": "^12.0.0",
     "@nestjs/platform-express": "^12.1.2",
     "@nestjs/swagger": "^12.0.2",
+    "@nestjs/throttler": "^6.8.0",
     "@nestjs/typeorm": "^12.0.2",
     "@telegraf/session": "^2.0.0-beta.7",
     "@types/node": "^26.6.4",

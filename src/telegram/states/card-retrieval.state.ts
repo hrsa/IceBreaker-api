@@ -9,7 +9,7 @@ import { LanguageUtilsService } from "../../common/utils/language-utils.service"
 import { I18nService } from "nestjs-i18n";
 import { Card } from "../../cards/entities/card.entity";
 import { AppLanguage } from "../../common/constants/app-language.enum";
-import { CardStatus } from "../../card-preferences/entitites/card-preference.entity";
+import { CardStatus } from "../../card-preferences/entities/card-preference.entity";
 
 @Injectable()
 export class CardRetrievalState implements BotState {

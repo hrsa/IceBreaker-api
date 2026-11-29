@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Exclude, Expose, Type } from "class-transformer";
-import { CardStatus } from "../entitites/card-preference.entity";
+import { CardStatus } from "../entities/card-preference.entity";
 import { CardResponseDto } from "../../cards/dto/card-response.dto";
 
 @Exclude()

@@ -7,7 +7,7 @@ import { CardRetrievalState } from "./states/card-retrieval.state";
 import { CategorySelectionState } from "./states/category-selection.state";
 import { I18nService } from "nestjs-i18n";
 import { ProfileSelectionState } from "./states/profile-selection.state";
-import { CardStatus } from "../card-preferences/entitites/card-preference.entity";
+import { CardStatus } from "../card-preferences/entities/card-preference.entity";
 
 @Update()
 export class TelegramUpdate {

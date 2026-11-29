@@ -51,6 +51,7 @@ describe("AIService", () => {
     configService = {
       get: jest.fn((key: string) => {
         if (key === "MISTRAL_API_KEY") return "test-key";
+        if (key === "STORAGE_DIR") return "/tmp/test-storage";
         return undefined;
       }),
       getOrThrow: jest.fn((key: string) => {
@@ -105,7 +106,7 @@ describe("AIService", () => {
         response_format: "opus",
       });
 
-      expect(filePath).toMatch(/^\/app\/storage\/Hello-Anton-\d+\.ogg$/);
+      expect(filePath).toMatch(/^\/tmp\/test-storage\/Hello-Anton-\d+\.ogg$/);
       expect(fsMock.existsSync(filePath)).toBe(true);
       expect(fsMock.readFileSync(filePath)).toEqual(FAKE_OGG);
     });

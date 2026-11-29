@@ -18,7 +18,7 @@ import { CreateUserDto } from "../users/dto/create-user.dto";
 import { generate } from "random-words";
 import { validateOrReject } from "class-validator";
 import { CardPreferencesService } from "../card-preferences/card-preferences.service";
-import { CardPreference, CardStatus } from "../card-preferences/entitites/card-preference.entity";
+import { CardPreference, CardStatus } from "../card-preferences/entities/card-preference.entity";
 import { ConfigService } from "@nestjs/config";
 import { OnEvent } from "@nestjs/event-emitter";
 import { TelegramSession } from "./interfaces/telegram-session.interface";

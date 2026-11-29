@@ -4,7 +4,7 @@ import { NotFoundException } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { CardsService } from "../src/cards/cards.service";
 import { Card } from "../src/cards/entities/card.entity";
-import { CardStatus } from "../src/card-preferences/entitites/card-preference.entity";
+import { CardStatus } from "../src/card-preferences/entities/card-preference.entity";
 import { CategoriesService } from "../src/categories/categories.service";
 import { LanguageUtilsService } from "../src/common/utils/language-utils.service";
 import { GetRandomCardDto } from "../src/cards/dto/get-random-card.dto";

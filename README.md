@@ -1,9 +1,9 @@
 # IceMelter
 
 <p align="center">
-  <img src="https://img.shields.io/badge/NestJS-11-red.svg" alt="NestJS Version" />
+  <img src="https://img.shields.io/badge/NestJS-12-red.svg" alt="NestJS Version" />
   <img src="https://img.shields.io/badge/Telegraf-4.16-blue.svg" alt="Telegraf Version" />
-  <img src="https://img.shields.io/badge/TypeORM-0.3-green.svg" alt="TypeORM Version" />
+  <img src="https://img.shields.io/badge/TypeORM-1.x-green.svg" alt="TypeORM Version" />
   <img src="https://img.shields.io/badge/License-CC%20BY--NC%204.0-green.svg" alt="License" />
 </p>
 
@@ -25,7 +25,7 @@ The application provides conversation starters, icebreaker questions, and intera
 
 ## Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js (v26 or higher, see `.node-version`)
 - PostgreSQL
 - Redis
 - Telegram Bot Token (from BotFather)
@@ -99,6 +99,8 @@ REDIS_PORT=6380
 JWT_SECRET=<any test secret>
 KOFI_VERIFICATION_TOKEN=<any test token>
 ADMIN_TELEGRAM_ID=<any id>
+# Optional: BACKUP_NOTIFY_MODE=all | error-only | none (default all) — controls
+# the Telegram notifications sent by `npm run backup:upload` / `backup:cleanup`
 # Dummies are fine: tests mock Mistral and Telegram
 MISTRAL_API_KEY=dummy
 TELEGRAM_BOT_TOKEN=dummy

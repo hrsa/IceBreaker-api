@@ -19,7 +19,7 @@ export class BackupsService {
     private googleDriveProvider: GoogleDriveProvider,
     private s3Provider: S3Provider
   ) {
-    this.backupDir = this.configService.get<string>("BACKUP_DIR", "/app/backups");
+    this.backupDir = this.configService.get<string>("BACKUP_DIR", path.join(process.cwd(), "backups"));
     this.ensureBackupDirExists();
     this.providers.set("google-drive", this.googleDriveProvider);
     this.providers.set("s3", this.s3Provider);

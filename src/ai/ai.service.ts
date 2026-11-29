@@ -45,6 +45,7 @@ const DEFAULT_TTS_VOICES: Record<AppLanguage, string> = {
 export class AIService {
   private readonly openai: OpenAI;
   private readonly mistralBaseUrl: string;
+  private readonly storageDir: string;
   private readonly logger = new Logger(AIService.name);
 
   constructor(
@@ -55,6 +56,8 @@ export class AIService {
     private eventEmitter: EventEmitter2
   ) {
     this.mistralBaseUrl = this.configService.get<string>("MISTRAL_BASE_URL") ?? "https://api.mistral.ai/v1";
+    this.storageDir = this.configService.get<string>("STORAGE_DIR") ?? path.join(process.cwd(), "storage");
+    fs.mkdirSync(this.storageDir, { recursive: true });
     this.openai = new OpenAI({
       apiKey: this.configService.get<string>("MISTRAL_API_KEY"),
       baseURL: this.mistralBaseUrl,
@@ -146,7 +149,7 @@ export class AIService {
       const audioBuffer = await this.synthesizeSpeech(input, language);
 
       const filename = `Hello-${name}-${Date.now()}.ogg`;
-      const tempFilePath = path.join(`/app/storage/${filename}`);
+      const tempFilePath = path.join(this.storageDir, filename);
       fs.writeFileSync(tempFilePath, audioBuffer);
       return tempFilePath;
     } catch (error) {
