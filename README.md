@@ -25,7 +25,7 @@ The application provides conversation starters, icebreaker questions, and intera
 
 ## Prerequisites
 
-- Node.js (v24 or higher, see `.node-version`)
+- Node.js (v26 or higher, see `.node-version`)
 - PostgreSQL
 - Redis
 - Telegram Bot Token (from BotFather)

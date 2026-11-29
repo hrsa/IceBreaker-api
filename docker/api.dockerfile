@@ -1,4 +1,4 @@
-FROM node:24-alpine AS dev
+FROM node:26-alpine AS dev
 
 WORKDIR /app
 RUN apk add --no-cache curl nano ffmpeg
@@ -6,7 +6,7 @@ RUN apk add --no-cache curl nano ffmpeg
 CMD ["npm", "run", "start:debug"]
 
 
-FROM node:24-alpine AS prod
+FROM node:26-alpine AS prod
 ARG UID
 ARG GID
 ARG USER
