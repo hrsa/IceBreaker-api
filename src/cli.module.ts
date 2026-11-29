@@ -4,11 +4,13 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { BackupsModule } from "./backups/backups.module";
 import { BackupCommand } from "./commands/backup.command";
 import { RedisPubSubModule } from "./redis-pub-sub/redis-pub-sub.module";
+import { validateEnv } from "./config/env.validation";
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      validate: validateEnv,
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],

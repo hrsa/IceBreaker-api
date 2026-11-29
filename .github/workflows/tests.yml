@@ -112,3 +112,6 @@ jobs:
           OPENAI2_API_KEY: ci-dummy-openai-key
           GAME_GENERATION_PROMPT: YWJjZA==
           TRANSLATION_PROMPT: YWJjZA==
+          GREETING_PROMPT: YWJjZA==
+          APP_URL: https://test.example.com
+          TELEGRAM_BOT_DOMAIN: test.example.com

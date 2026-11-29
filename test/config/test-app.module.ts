@@ -14,6 +14,7 @@ import { AuthModule } from "../../src/auth/auth.module";
 import { SuggestionsModule } from "../../src/suggestions/suggestions.module";
 import { AIModule } from "../../src/ai/ai.module";
 import { MockTelegramModule } from "./mocks/mock-telegram-module";
+import { validateEnv } from "../../src/config/env.validation";
 import { RedisSessionModule } from "../../src/redis-session/redis-session.module";
 import { EventEmitterModule } from "@nestjs/event-emitter";
 import { WebhooksModule } from "../../src/webhooks/webhooks.module";
@@ -24,6 +25,7 @@ import { testDataSourceOptions } from "./test-database.config";
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ".env.test",
+      validate: validateEnv,
     }),
     TypeOrmModule.forRoot(testDataSourceOptions),
     I18nModule.forRootAsync({
