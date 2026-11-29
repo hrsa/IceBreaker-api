@@ -1,4 +1,5 @@
 import { Controller, Post, UseGuards, Body, HttpCode, HttpStatus, ClassSerializerInterceptor, UseInterceptors } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from "@nestjs/swagger";
 import { AuthService } from "./auth.service";
 import { LocalAuthGuard } from "./guards/local-auth.guard";
@@ -31,6 +32,7 @@ export class AuthController {
 
   @Post("login")
   @UseGuards(LocalAuthGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Login with credentials" })
   @ApiBody({ type: LoginDto })
@@ -41,6 +43,7 @@ export class AuthController {
   }
 
   @Post("refresh")
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Exchange a refresh token for a new token pair" })
   @ApiBody({ type: RefreshTokenDto })
@@ -61,6 +64,7 @@ export class AuthController {
   }
 
   @Post("password/forgot")
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Request password reset" })
   @ApiBody({ description: "Email of the user" })
@@ -72,6 +76,7 @@ export class AuthController {
   }
 
   @Post("password/reset")
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Reset password" })
   @ApiBody({ description: "New password in body and token in the query" })

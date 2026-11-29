@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { ConfigModule, ConfigService } from "@nestjs/config";
@@ -54,6 +56,13 @@ import { RedisPubSubModule } from "./redis-pub-sub/redis-pub-sub.module";
       inject: [ConfigService],
     }),
     EventEmitterModule.forRoot(),
+    ThrottlerModule.forRoot([
+      {
+        name: "default",
+        ttl: 60_000,
+        limit: 100,
+      },
+    ]),
     UsersModule,
     ProfilesModule,
     CategoriesModule,
@@ -70,6 +79,6 @@ import { RedisPubSubModule } from "./redis-pub-sub/redis-pub-sub.module";
     RedisPubSubModule,
   ],
   controllers: [AppController],
-  providers: [AppService, BackupCommand],
+  providers: [AppService, BackupCommand, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

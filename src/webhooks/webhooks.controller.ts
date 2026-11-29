@@ -1,4 +1,5 @@
 import { Body, Controller, HttpCode, Logger, Post } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { WebhooksService } from "./webhooks.service";
 import { KofiWebhookPayload } from "./interfaces/kofi.interface";
@@ -11,6 +12,7 @@ export class WebhooksController {
   constructor(private readonly webhooksService: WebhooksService) {}
 
   @Post("ko-fi")
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @HttpCode(200)
   @ApiOperation({ summary: "Ko-fi donations webhook" })
   @ApiResponse({
