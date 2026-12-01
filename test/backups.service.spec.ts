@@ -68,6 +68,17 @@ describe("BackupsService", () => {
     expect(existsSync(join(dir, "ignore.txt"))).toBe(true);
   });
 
+  it("bulkUpload defaults to the configured provider only when no provider is given", async () => {
+    writeFileSync(join(dir, "a.sql"), "x");
+
+    const results = await service.bulkUpload();
+
+    expect(s3.upload).toHaveBeenCalledTimes(1);
+    expect(googleDrive.upload).not.toHaveBeenCalled();
+    expect(results).toHaveLength(1);
+    expect(results[0].success).toBe(true);
+  });
+
   it("bulkUpload returns an empty array when no backup files exist", async () => {
     expect(await service.bulkUpload("s3")).toEqual([]);
     expect(s3.upload).not.toHaveBeenCalled();

@@ -57,10 +57,7 @@ export class BackupsService {
 
     this.logger.log(`Uploading ${files.length} backup files...`);
 
-    let providers: UploadProviderType[] = ["google-drive", "s3"];
-    if (providerType) {
-      providers = [providerType];
-    }
+    const providers: UploadProviderType[] = [providerType ?? this.getDefaultProvider()];
 
     const results: UploadResult[] = [];
     for (const file of files) {
