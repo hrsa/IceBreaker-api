@@ -54,7 +54,16 @@ export class CategoriesController {
   @ApiBearerAuth()
   async findAll(@CurrentUser() user: CurrentUserData): Promise<CategoryResponseDto[]> {
     const categories = await this.categoriesService.findAll(user.id, user.isAdmin);
-    return categories.map(category => new CategoryResponseDto(category));
+    return this.shuffle(categories).map(category => new CategoryResponseDto(category));
+  }
+
+  private shuffle<T>(items: T[]): T[] {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
   }
 
   @Get(":id")
