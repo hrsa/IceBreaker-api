@@ -21,6 +21,13 @@ fi
 
 API_CONTAINER="icemelter-api"
 
+LOCK_FILE="/tmp/icemelter-backup.lock"
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+    echo "Another backup process is already running, skipping this run"
+    exit 0
+fi
+
 if [ "$OPERATION" = "create" ]; then
 
   DB_CONTAINER="icemelter-db"

@@ -61,6 +61,7 @@ export class BackupsService {
 
     const results: UploadResult[] = [];
     for (const file of files) {
+      let uploaded = true;
       try {
         for (const provider of providers) {
           this.logger.log(`Uploading ${file} to ${provider}...`);
@@ -70,18 +71,34 @@ export class BackupsService {
           if (result.success) {
             this.logger.log(`✅ Uploaded ${file} to ${provider}`);
           } else {
+            uploaded = false;
             this.logger.error(`❌ Failed to upload ${file} to ${provider}`);
           }
         }
-        await unlink(file);
-        this.logger.log(`🗑️ Deleted ${file}`);
       } catch (error) {
+        uploaded = false;
         const failureResult: UploadResult = {
           success: false,
           message: `Failed to upload ${file}: ${getErrorMessage(error)}`,
         };
         results.push(failureResult);
         this.logger.error(`❌ ${failureResult.message}`);
+      }
+
+      if (!uploaded) {
+        this.logger.warn(`Keeping local file ${file} because its upload did not succeed`);
+        continue;
+      }
+
+      try {
+        await unlink(file);
+        this.logger.log(`🗑️ Deleted ${file}`);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+          this.logger.warn(`${file} was already removed, likely by a concurrent backup run`);
+        } else {
+          this.logger.error(`Failed to delete local file ${file} after upload: ${getErrorMessage(error)}`);
+        }
       }
     }
     return results;

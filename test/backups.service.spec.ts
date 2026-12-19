@@ -1,5 +1,5 @@
 import { ConfigService } from "@nestjs/config";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { BackupsService } from "../src/backups/backups.service";
@@ -93,6 +93,41 @@ describe("BackupsService", () => {
     expect(results).toHaveLength(1);
     expect(results[0].success).toBe(false);
     expect(results[0].message).toBe("disk full");
+    expect(existsSync(join(dir, "a.sql"))).toBe(true);
+  });
+
+  it("bulkUpload keeps the local file when the upload throws", async () => {
+    writeFileSync(join(dir, "a.sql"), "x");
+    s3.upload.mockRejectedValue(new Error("network down"));
+
+    const results = await service.bulkUpload("s3");
+
+    expect(results).toHaveLength(1);
+    expect(results[0].success).toBe(false);
+    expect(existsSync(join(dir, "a.sql"))).toBe(true);
+  });
+
+  it("bulkUpload does not report a failure when a concurrent run already deleted the file", async () => {
+    const file = join(dir, "a.sql.gz");
+    writeFileSync(file, "x");
+    s3.upload.mockImplementation(() => {
+      rmSync(file, { force: true });
+      return Promise.resolve({ success: true, provider: "s3" });
+    });
+
+    const results = await service.bulkUpload("s3");
+
+    expect(results).toHaveLength(1);
+    expect(results[0].success).toBe(true);
+  });
+
+  it("bulkUpload does not report an upload failure when the local delete fails", async () => {
+    mkdirSync(join(dir, "c.sql"));
+
+    const results = await service.bulkUpload("s3");
+
+    expect(results).toHaveLength(1);
+    expect(results[0].success).toBe(true);
   });
 
   it("cleanupCloudBackups aggregates provider results and errors", async () => {
