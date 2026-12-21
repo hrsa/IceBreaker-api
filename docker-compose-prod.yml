@@ -1,5 +1,7 @@
 networks:
   icemelter_network:
+  utb_proxy:
+    external: true
 
 volumes:
   postgres_data:
@@ -42,6 +44,8 @@ services:
       - "/tmp/letsencrypt"
       - "-d"
       - "${HOST},www.${HOST}"
+      - "-d"
+      - "utb.${HOST}"
     depends_on:
       nginx-no-ssl:
         condition: service_started
@@ -94,6 +98,7 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - icemelter_network
+      - utb_proxy
 
   api:
     image: hrsa/icemelter-api:production
