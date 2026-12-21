@@ -110,18 +110,14 @@ describe("CardPreferencesService", () => {
     it("validates the card exists before updating", async () => {
       cardsService.findOne.mockRejectedValue(new NotFoundException());
 
-      await expect(service.updatePreference("missing-card", "profile-1", { status: CardStatus.BANNED } as any)).rejects.toThrow(
-        NotFoundException
-      );
+      await expect(service.updatePreference("missing-card", "profile-1", { status: CardStatus.BANNED })).rejects.toThrow(NotFoundException);
       expect(preferencesRepository.save).not.toHaveBeenCalled();
     });
 
     it("validates the profile exists before updating", async () => {
       profilesService.findOne.mockRejectedValue(new NotFoundException());
 
-      await expect(service.updatePreference("card-1", "missing-profile", { status: CardStatus.BANNED } as any)).rejects.toThrow(
-        NotFoundException
-      );
+      await expect(service.updatePreference("card-1", "missing-profile", { status: CardStatus.BANNED })).rejects.toThrow(NotFoundException);
       expect(preferencesRepository.save).not.toHaveBeenCalled();
     });
   });

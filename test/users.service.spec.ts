@@ -130,7 +130,7 @@ describe("UsersService", () => {
     it("propagates NotFound for an unknown user", async () => {
       usersRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.update("missing", { name: "X" } as any)).rejects.toThrow(NotFoundException);
+      await expect(service.update("missing", { name: "X" })).rejects.toThrow(NotFoundException);
     });
   });
 
