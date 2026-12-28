@@ -124,5 +124,20 @@ describe("TelegramService", () => {
       expect(fsMock.unlinkSync).toHaveBeenCalledWith(helloFilePath);
       expect(ctx.reply).toHaveBeenCalledWith("translated greeting failed message");
     });
+
+    it("retries once when the voice upload fails with a transient network error", async () => {
+      aiService.sayHello.mockResolvedValue(helloFilePath);
+      mockFsStore.set(helloFilePath, Buffer.from("ogg"));
+      bot.telegram.sendVoice
+        .mockRejectedValueOnce(new Error("request to https://api.telegram.org failed, reason: socket hang up"))
+        .mockResolvedValueOnce({ message_id: 42 });
+
+      await service.sayHello(ctx);
+
+      expect(bot.telegram.sendVoice).toHaveBeenCalledTimes(2);
+      expect(session.botMessageIds).toEqual([42]);
+      expect(ctx.reply).not.toHaveBeenCalled();
+      expect(fsMock.unlinkSync).toHaveBeenCalledWith(helloFilePath);
+    });
   });
 });

@@ -265,8 +265,7 @@ export class TelegramService {
     let helloFilepath: string | undefined;
     try {
       helloFilepath = await this.aiService.sayHello(user.name, ctx.session.language);
-      const helloFile = fs.createReadStream(helloFilepath);
-      const voiceMessage = await this.bot.telegram.sendVoice(ctx.chat.id, { source: helloFile });
+      const voiceMessage = await this.sendVoiceWithRetry(ctx.chat.id, helloFilepath);
       this.trackMessage(ctx.session, voiceMessage.message_id, "");
     } catch (error) {
       this.logger.error(`Failed to send voice greeting: ${getErrorMessage(error)}`, getErrorStack(error));
@@ -277,6 +276,25 @@ export class TelegramService {
         fs.unlinkSync(helloFilepath);
       }
     }
+  }
+
+  private async sendVoiceWithRetry(chatId: number, filepath: string, maxAttempts = 2) {
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        return await this.bot.telegram.sendVoice(chatId, { source: fs.createReadStream(filepath) });
+      } catch (error) {
+        lastError = error;
+        const message = getErrorMessage(error);
+        const isTransient = message.includes("socket hang up") || message.includes("ECONNRESET");
+        if (!isTransient || attempt === maxAttempts) {
+          throw error;
+        }
+        this.logger.warn(`sendVoice hit a transient network error, retrying (attempt ${attempt + 1}/${maxAttempts}): ${message}`);
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }
+    throw lastError;
   }
 
   async userIsAdmin(ctx: Context) {
