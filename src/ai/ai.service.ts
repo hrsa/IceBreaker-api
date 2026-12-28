@@ -11,6 +11,7 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { GameGenerationCompletedEvent } from "./events/game-generation-completed.event";
 import * as path from "node:path";
 import * as fs from "node:fs";
+import { KONTORKA_PROMPT } from "./prompts/kontorka-prompt";
 
 export class GreetingSynthesisError extends Error {
   constructor(
@@ -20,6 +21,17 @@ export class GreetingSynthesisError extends Error {
   ) {
     super(message, options);
     this.name = "GreetingSynthesisError";
+  }
+}
+
+export class KontorkaSynthesisError extends Error {
+  constructor(
+    message: string,
+    public readonly rewrittenText: string,
+    options?: ErrorOptions
+  ) {
+    super(message, options);
+    this.name = "KontorkaSynthesisError";
   }
 }
 
@@ -40,6 +52,11 @@ const DEFAULT_TTS_VOICES: Record<AppLanguage, string> = {
   [AppLanguage.FRENCH]: "fr_marie_happy",
   [AppLanguage.ITALIAN]: "voice_482",
 };
+
+const KONTORKA_VOICE_ID = "01a2bcf5-42e5-74bc-8061-2858441b768a";
+const KONTORKA_EXPRESSIVENESS = 4.0;
+const KONTORKA_STYLE_TAG = "[emotion=tired]";
+const MAX_TTS_INPUT_LENGTH = 4000;
 
 @Injectable()
 export class AIService {
@@ -78,6 +95,10 @@ export class AIService {
 
   private get ttsModel(): string {
     return this.configService.get<string>("AI_TTS_MODEL") ?? "voxtral-mini-tts-3-1";
+  }
+
+  private get kontorkaModel(): string {
+    return this.configService.get<string>("AI_KONTORKA_MODEL") ?? "mistral-5-flash";
   }
 
   async translateText(text: string, targetLanguage: string): Promise<string> {
@@ -159,12 +180,53 @@ export class AIService {
     }
   }
 
+  async kontorka(text: string): Promise<string> {
+    const rewritten = await this.rewriteKontorka(text);
+    const input = rewritten.length > MAX_TTS_INPUT_LENGTH ? rewritten.slice(0, MAX_TTS_INPUT_LENGTH) : rewritten;
+
+    try {
+      const audioBuffer = await this.synthesizeSpeech(input, AppLanguage.RUSSIAN, {
+        voiceId: KONTORKA_VOICE_ID,
+        expressiveness: KONTORKA_EXPRESSIVENESS,
+        styleTag: KONTORKA_STYLE_TAG,
+      });
+
+      const filename = `Kontorka-${Date.now()}.ogg`;
+      const tempFilePath = path.join(this.storageDir, filename);
+      fs.writeFileSync(tempFilePath, audioBuffer);
+      return tempFilePath;
+    } catch (error) {
+      throw new KontorkaSynthesisError(`Failed to synthesize kontorka audio: ${getErrorMessage(error)}`, rewritten, {
+        cause: error,
+      });
+    }
+  }
+
+  private async rewriteKontorka(text: string): Promise<string> {
+    const response = await this.openai.chat.completions.create({
+      model: this.kontorkaModel,
+      messages: [
+        { role: "system", content: KONTORKA_PROMPT },
+        { role: "user", content: text },
+      ],
+    });
+    const rewritten = response.choices[0].message.content?.trim();
+    if (!rewritten) {
+      throw new Error("Kontorka rewrite returned empty content");
+    }
+    return rewritten;
+  }
+
   private getVoiceForLanguage(language: AppLanguage): string {
     return this.configService.get<string>(`AI_TTS_VOICE_${language.toUpperCase()}`) ?? DEFAULT_TTS_VOICES[language];
   }
 
-  private async synthesizeSpeech(text: string, language: AppLanguage): Promise<Buffer> {
-    const styleTag = this.configService.get<string>("AI_TTS_STYLE_TAG") ?? "[emotion=happy]";
+  private async synthesizeSpeech(
+    text: string,
+    language: AppLanguage,
+    options: { voiceId?: string; expressiveness?: number; styleTag?: string } = {}
+  ): Promise<Buffer> {
+    const styleTag = options.styleTag ?? this.configService.get<string>("AI_TTS_STYLE_TAG") ?? "[emotion=happy]";
     const response = await fetch(`${this.mistralBaseUrl}/audio/speech`, {
       method: "POST",
       headers: {
@@ -174,7 +236,8 @@ export class AIService {
       body: JSON.stringify({
         model: this.ttsModel,
         input: styleTag ? `${styleTag} ${stripMarkdown(text)}` : stripMarkdown(text),
-        voice_id: this.getVoiceForLanguage(language),
+        voice_id: options.voiceId ?? this.getVoiceForLanguage(language),
+        ...(options.expressiveness !== undefined ? { expressiveness: options.expressiveness } : {}),
         response_format: "opus",
       }),
     });

@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import { ConfigService } from "@nestjs/config";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import { AIService, GreetingSynthesisError } from "../src/ai/ai.service";
+import { AIService, GreetingSynthesisError, KontorkaSynthesisError } from "../src/ai/ai.service";
 import { AppLanguage } from "../src/common/constants/app-language.enum";
 
 const GREETING_TEXT = "Hello, Anton! It's been so long since we played!";
@@ -219,6 +219,52 @@ describe("AIService", () => {
       const call = openaiMock.chat.completions.create.mock.calls[0][0];
       expect(call.model).toBe("mistral-small-2603");
       expect(call.messages[0].content).toBe("Greet Anton in French");
+    });
+  });
+
+  describe("kontorka", () => {
+    const REWRITTEN = "В Конторке сегодня спокойно. Батракан отработал усердно.";
+
+    it("rewrites with mistral-5-flash and synthesizes with the custom voice", async () => {
+      openaiMock.chat.completions.create.mockResolvedValue({ choices: [{ message: { content: REWRITTEN } }] });
+
+      const filePath = await service.kontorka("original text");
+
+      const call = openaiMock.chat.completions.create.mock.calls[0][0];
+      expect(call.model).toBe("mistral-5-flash");
+      expect(call.messages[0].role).toBe("system");
+      expect(call.messages[0].content).toContain("Конторк");
+      expect(call.messages[1]).toEqual({ role: "user", content: "original text" });
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+      expect(body.voice_id).toBe("01a2bcf5-42e5-74bc-8061-2858441b768a");
+      expect(body.expressiveness).toBe(4.0);
+      expect(body.input).toBe("[emotion=tired] " + REWRITTEN);
+      expect(body.response_format).toBe("opus");
+
+      expect(filePath).toMatch(/Kontorka-\d+\.ogg$/);
+      expect(mockFsStore.has(filePath)).toBe(true);
+    });
+
+    it("throws KontorkaSynthesisError carrying the rewritten text when synthesis fails", async () => {
+      openaiMock.chat.completions.create.mockResolvedValue({ choices: [{ message: { content: REWRITTEN } }] });
+      fetchMock.mockResolvedValue({
+        ok: false,
+        status: 500,
+        text: () => Promise.resolve("server error"),
+      });
+
+      const error = await service.kontorka("original text").catch(e => e);
+      expect(error).toBeInstanceOf(KontorkaSynthesisError);
+      expect(error.rewrittenText).toBe(REWRITTEN);
+    });
+
+    it("rejects when the rewrite returns no content", async () => {
+      openaiMock.chat.completions.create.mockResolvedValue({ choices: [{ message: { content: null } }] });
+
+      await expect(service.kontorka("original text")).rejects.toThrow("empty content");
+      expect(fetchMock).not.toHaveBeenCalled();
     });
   });
 });
