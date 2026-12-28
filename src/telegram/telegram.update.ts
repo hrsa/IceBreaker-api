@@ -333,7 +333,6 @@ export class TelegramUpdate {
     await this.telegramService.sayHello(ctx);
   }
 
-  @Command(new RegExp("^/kontorka(-[a-z-]+)?(@[a-zA-Z]+)?( |$)", "i"))
   async handleKontorka(@Ctx() ctx: Context) {
     const isAdmin = await this.telegramService.userIsAdmin(ctx);
     if (!isAdmin) {
@@ -355,7 +354,8 @@ export class TelegramUpdate {
     const token = messageText.split(" ")[0] ?? "";
     const command = (token.split("@")[0] ?? "").toLowerCase();
     const suffix = command.slice("/kontorka".length);
-    return suffix.startsWith("-") ? suffix.slice(1) : "";
+    // Camel-case moods (/kontorkaProud); keep the old hyphen form working too.
+    return suffix.startsWith("-") ? suffix.slice(1) : suffix;
   }
 
   private extractCommandText(ctx: Context): string {
@@ -370,9 +370,12 @@ export class TelegramUpdate {
 
   @On("text")
   async handleMessage(@Ctx() ctx: Context) {
-    const messageText = ((ctx.message as { text?: string } | undefined)?.text ?? "").trim().toLowerCase();
-    if (messageText.startsWith("/kontorka")) {
-      // Handled by the /kontorka command handler; keep it out of the state machine.
+    const messageText = ((ctx.message as { text?: string } | undefined)?.text ?? "").trim();
+    const lower = messageText.toLowerCase();
+    if (lower.startsWith("/kontorka")) {
+      // Routed by text, not by a command trigger: telegraf strips the slash
+      // before matching, and mood suffixes are parsed from the raw text.
+      await this.handleKontorka(ctx);
       return;
     }
     if (!ctx.session.step) {

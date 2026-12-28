@@ -8,7 +8,9 @@ describe("TelegramUpdate /kontorka", () => {
     deleteUserMessage: jest.Mock;
     userIsAdmin: jest.Mock;
     kontorka: jest.Mock;
+    safeDeleteMessage: jest.Mock;
   };
+  let stateFactory: { getState: jest.Mock };
   let translate: { t: jest.Mock };
 
   const makeCtx = (text: string): Context =>
@@ -25,9 +27,13 @@ describe("TelegramUpdate /kontorka", () => {
       deleteUserMessage: jest.fn().mockResolvedValue(undefined),
       userIsAdmin: jest.fn().mockResolvedValue(true),
       kontorka: jest.fn().mockResolvedValue(undefined),
+      safeDeleteMessage: jest.fn().mockResolvedValue(true),
+    };
+    stateFactory = {
+      getState: jest.fn(() => ({ next: jest.fn().mockResolvedValue(undefined), handle: jest.fn() })),
     };
     translate = { t: jest.fn((key: string) => key) };
-    update = new TelegramUpdate(telegramService as any, {} as any, {} as any, {} as any, {} as any, translate as any);
+    update = new TelegramUpdate(telegramService as any, stateFactory as any, {} as any, {} as any, {} as any, translate as any);
   });
 
   it("replies with the not-allowed message for non-admins", async () => {
@@ -58,26 +64,52 @@ describe("TelegramUpdate /kontorka", () => {
   });
 
   it("passes the mood suffix to the service", async () => {
-    const ctx = makeCtx("/kontorka-excited some text");
+    const ctx = makeCtx("/kontorkaProud some text");
 
     await update.handleKontorka(ctx);
 
-    expect(telegramService.kontorka).toHaveBeenCalledWith(ctx, "some text", "excited");
+    expect(telegramService.kontorka).toHaveBeenCalledWith(ctx, "some text", "proud");
   });
 
   it("passes an unrecognized mood through for the neutral fallback", async () => {
-    const ctx = makeCtx("/kontorka-sparkle some text");
+    const ctx = makeCtx("/kontorkaSparkle some text");
 
     await update.handleKontorka(ctx);
 
     expect(telegramService.kontorka).toHaveBeenCalledWith(ctx, "some text", "sparkle");
   });
 
+  it("keeps the old hyphen mood form working", async () => {
+    const ctx = makeCtx("/kontorka-tired some text");
+
+    await update.handleKontorka(ctx);
+
+    expect(telegramService.kontorka).toHaveBeenCalledWith(ctx, "some text", "tired");
+  });
+
   it("handles the bot mention form", async () => {
-    const ctx = makeCtx("/kontorka-somber@IceMelterBot some text");
+    const ctx = makeCtx("/kontorkaSomber@IceMelterBot some text");
 
     await update.handleKontorka(ctx);
 
     expect(telegramService.kontorka).toHaveBeenCalledWith(ctx, "some text", "somber");
+  });
+
+  it("routes kontorka-prefixed text from the text handler", async () => {
+    const ctx = makeCtx("/kontorkaProud some text");
+
+    await update.handleMessage(ctx);
+
+    expect(telegramService.kontorka).toHaveBeenCalledWith(ctx, "some text", "proud");
+    expect(stateFactory.getState).not.toHaveBeenCalled();
+  });
+
+  it("does not route other text to the kontorka handler", async () => {
+    const ctx = makeCtx("just a message");
+
+    await update.handleMessage(ctx);
+
+    expect(telegramService.kontorka).not.toHaveBeenCalled();
+    expect(stateFactory.getState).toHaveBeenCalled();
   });
 });
