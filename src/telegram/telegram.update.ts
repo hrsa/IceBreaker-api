@@ -333,8 +333,39 @@ export class TelegramUpdate {
     await this.telegramService.sayHello(ctx);
   }
 
+  @Command("kontorka")
+  async handleKontorka(@Ctx() ctx: Context) {
+    await this.telegramService.deleteUserMessage(ctx);
+    const isAdmin = await this.telegramService.userIsAdmin(ctx);
+    if (!isAdmin) {
+      await ctx.reply(this.translate.t("telegram.kontorka.not_allowed", { lang: ctx.session.language }));
+      return;
+    }
+    const text = this.extractCommandText(ctx);
+    if (!text) {
+      await ctx.reply(this.translate.t("telegram.kontorka.usage", { lang: ctx.session.language }));
+      return;
+    }
+    await this.telegramService.kontorka(ctx, text);
+  }
+
+  private extractCommandText(ctx: Context): string {
+    const messageText = ((ctx.message as { text?: string } | undefined)?.text ?? "").trim();
+    const firstSpace = messageText.indexOf(" ");
+    const command = firstSpace === -1 ? messageText : messageText.slice(0, firstSpace);
+    if (!command.toLowerCase().startsWith("/kontorka")) {
+      return "";
+    }
+    return firstSpace === -1 ? "" : messageText.slice(firstSpace + 1).trim();
+  }
+
   @On("text")
   async handleMessage(@Ctx() ctx: Context) {
+    const messageText = ((ctx.message as { text?: string } | undefined)?.text ?? "").trim().toLowerCase();
+    if (messageText.startsWith("/kontorka")) {
+      // Handled by the /kontorka command handler; keep it out of the state machine.
+      return;
+    }
     if (!ctx.session.step) {
       ctx.session.step = "authentication";
     }

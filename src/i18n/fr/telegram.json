@@ -130,5 +130,10 @@
     "message": "Bonjour {name},\nJ'ai un message du créateur d'IceMelter :\n\n{message}",
     "error": "Erreur de diffusion: {error}. Veuillez réessayer.",
     "not_allowed": "Tu ne peux pas diffuser de messages car tu n'es pas administrateur de IceMelter"
+  },
+  "thinking": "Je réfléchis…",
+  "kontorka": {
+    "usage": "Envoie-moi un texte après /kontorka, et je le réécrirai à la manière de la « Kontorka » et le lirai à voix haute.",
+    "not_allowed": "Cette commande est réservée à l'administrateur d'IceMelter."
   }
 }

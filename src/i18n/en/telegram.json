@@ -130,5 +130,10 @@
     "message": "Hello {name},\nI have a message from IceMelter's creator :\n\n{message}",
     "error": "Broadcasting error: {error}. Please try again.",
     "not_allowed": "You can't broadcast messages because you're not IceMelter administrator"
+  },
+  "thinking": "Thinking…",
+  "kontorka": {
+    "usage": "Send me a text after /kontorka, and I'll rewrite it in the Kontorka style and read it aloud.",
+    "not_allowed": "This command is only available to IceMelter's administrator."
   }
 }

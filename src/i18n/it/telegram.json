@@ -130,5 +130,10 @@
     "message": "Ciao {name},\nEcco un messaggio dal creatore di IceMelter :\n\n{message}",
     "error": "Errore di trasmissione: {error}. Riprova.",
     "not_allowed": "Non puoi trasmettere messaggi perché non sei l'amministratore di IceMelter"
+  },
+  "thinking": "Sto pensando…",
+  "kontorka": {
+    "usage": "Mandami un testo dopo /kontorka: lo riscriverò in stile «Kontorka» e lo leggerò ad alta voce.",
+    "not_allowed": "Questo comando è disponibile solo per l'amministratore di IceMelter."
   }
 }

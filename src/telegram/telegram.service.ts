@@ -29,7 +29,7 @@ import { getErrorMessage, getErrorStack } from "../common/utils/error.utils";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { GameReadyToPlayEvent } from "../ai/events/game-ready-to-play.event";
-import { AIService, GreetingSynthesisError } from "../ai/ai.service";
+import { AIService, GreetingSynthesisError, KontorkaSynthesisError } from "../ai/ai.service";
 import * as fs from "node:fs";
 import { RedisPubSubService } from "../redis-pub-sub/redis-pub-sub.service";
 
@@ -261,19 +261,57 @@ export class TelegramService {
     if (!user) {
       return;
     }
+    const lang = ctx.session.language;
+    await this.replyWithVoice(
+      ctx,
+      () => this.aiService.sayHello(user.name, lang),
+      error =>
+        error instanceof GreetingSynthesisError ? error.greetingText : this.translate.t("telegram.errors.greeting_failed", { lang })
+    );
+  }
 
-    let helloFilepath: string | undefined;
+  async kontorka(ctx: Context, text: string) {
+    if (!ctx.chat) {
+      return;
+    }
+    await this.deleteUserMessage(ctx);
+    const lang = ctx.session.language;
+    await this.replyWithVoice(
+      ctx,
+      () => this.aiService.kontorka(text),
+      error =>
+        error instanceof KontorkaSynthesisError ? error.rewrittenText : this.translate.t("telegram.errors.greeting_failed", { lang })
+    );
+  }
+
+  private async replyWithVoice(
+    ctx: Context,
+    produceAudio: () => Promise<string>,
+    resolveFallbackText: (error: unknown) => string
+  ): Promise<void> {
+    if (!ctx.chat) {
+      return;
+    }
+    const placeholder = await ctx.reply(this.translate.t("telegram.thinking", { lang: ctx.session.language }));
+    let filepath: string | undefined;
     try {
-      helloFilepath = await this.aiService.sayHello(user.name, ctx.session.language);
-      const voiceMessage = await this.sendVoiceWithRetry(ctx.chat.id, helloFilepath);
+      filepath = await produceAudio();
+      await this.safeDeleteMessage(ctx.chat.id, placeholder.message_id);
+      const voiceMessage = await this.sendVoiceWithRetry(ctx.chat.id, filepath);
       this.trackMessage(ctx.session, voiceMessage.message_id, "");
     } catch (error) {
-      this.logger.error(`Failed to send voice greeting: ${getErrorMessage(error)}`, getErrorStack(error));
-      const greetingText = error instanceof GreetingSynthesisError ? error.greetingText : undefined;
-      await ctx.reply(greetingText ?? this.translate.t("telegram.errors.greeting_failed", { lang: ctx.session.language }));
+      this.logger.error(`Failed to send voice message: ${getErrorMessage(error)}`, getErrorStack(error));
+      const fallbackText = resolveFallbackText(error);
+      try {
+        await this.bot.telegram.editMessageText(ctx.chat.id, placeholder.message_id, undefined, fallbackText);
+        this.trackMessage(ctx.session, placeholder.message_id, fallbackText);
+      } catch (editError) {
+        this.logger.error(`Failed to edit placeholder message: ${getErrorMessage(editError)}`, getErrorStack(editError));
+        await ctx.reply(fallbackText);
+      }
     } finally {
-      if (helloFilepath && fs.existsSync(helloFilepath)) {
-        fs.unlinkSync(helloFilepath);
+      if (filepath && fs.existsSync(filepath)) {
+        fs.unlinkSync(filepath);
       }
     }
   }
@@ -297,7 +335,7 @@ export class TelegramService {
           throw error;
         }
         this.logger.warn(`sendVoice hit a transient network error, retrying (attempt ${attempt + 1}/${maxAttempts}): ${message}`);
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await new Promise(resolve => setTimeout(resolve, 1000));
       }
     }
     throw lastError;
