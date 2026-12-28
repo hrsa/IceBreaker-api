@@ -282,11 +282,17 @@ export class TelegramService {
     let lastError: unknown;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        return await this.bot.telegram.sendVoice(chatId, { source: fs.createReadStream(filepath) });
+        return await this.sendVoiceViaBotApi(chatId, filepath);
       } catch (error) {
         lastError = error;
         const message = getErrorMessage(error);
-        const isTransient = message.includes("socket hang up") || message.includes("ECONNRESET");
+        const causeCode = (error as { cause?: { code?: string } })?.cause?.code;
+        const isTransient =
+          message.includes("socket hang up") ||
+          message.includes("ECONNRESET") ||
+          message.includes("fetch failed") ||
+          causeCode === "ECONNRESET" ||
+          causeCode === "UND_ERR_SOCKET";
         if (!isTransient || attempt === maxAttempts) {
           throw error;
         }
@@ -295,6 +301,27 @@ export class TelegramService {
       }
     }
     throw lastError;
+  }
+
+  private async sendVoiceViaBotApi(chatId: number, filepath: string) {
+    // Telegraf's multipart upload hangs on Node 26, so call the Bot API directly.
+    const token = this.configService.getOrThrow<string>("TELEGRAM_BOT_TOKEN");
+    const form = new FormData();
+    form.append("chat_id", String(chatId));
+    form.append("voice", new Blob([fs.readFileSync(filepath)]), "greeting.ogg");
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendVoice`, {
+      method: "POST",
+      body: form,
+    });
+    const data = (await response.json()) as {
+      ok: boolean;
+      result?: { message_id: number };
+      description?: string;
+    };
+    if (!data.ok || !data.result) {
+      throw new Error(`sendVoice failed: ${data.description ?? `HTTP ${response.status}`}`);
+    }
+    return data.result;
   }
 
   async userIsAdmin(ctx: Context) {

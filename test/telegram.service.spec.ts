@@ -11,6 +11,7 @@ jest.mock("node:fs", () => {
   return {
     ...actual,
     createReadStream: jest.fn(actual.createReadStream),
+    readFileSync: jest.fn(actual.readFileSync),
     existsSync: jest.fn(actual.existsSync),
     unlinkSync: jest.fn(actual.unlinkSync),
   };
@@ -18,13 +19,17 @@ jest.mock("node:fs", () => {
 
 const fsMock = fs as unknown as {
   createReadStream: jest.Mock;
+  readFileSync: jest.Mock;
   existsSync: jest.Mock;
   unlinkSync: jest.Mock;
 };
 
+const fetchMock = jest.fn();
+
 describe("TelegramService", () => {
   let service: TelegramService;
-  let bot: { telegram: { sendVoice: jest.Mock; deleteMessage: jest.Mock } };
+  let bot: { telegram: { deleteMessage: jest.Mock } };
+  let configService: { get: jest.Mock; getOrThrow: jest.Mock };
   let usersService: { findByTelegramId: jest.Mock };
   let aiService: { sayHello: jest.Mock };
   let translate: { t: jest.Mock };
@@ -38,16 +43,25 @@ describe("TelegramService", () => {
     jest.clearAllMocks();
 
     fsMock.createReadStream.mockImplementation((filePath: string) => ({ path: filePath }));
+    fsMock.readFileSync.mockImplementation((filePath: string) => mockFsStore.get(filePath) ?? Buffer.from("ogg"));
     fsMock.existsSync.mockImplementation((filePath: string) => mockFsStore.has(filePath));
     fsMock.unlinkSync.mockImplementation((filePath: string) => {
       mockFsStore.delete(filePath);
     });
 
+    fetchMock.mockResolvedValue({
+      json: async () => ({ ok: true, result: { message_id: 42 } }),
+    });
+    (globalThis as any).fetch = fetchMock;
+
     bot = {
       telegram: {
-        sendVoice: jest.fn().mockResolvedValue({ message_id: 42 }),
         deleteMessage: jest.fn().mockResolvedValue(true),
       },
+    };
+    configService = {
+      get: jest.fn(),
+      getOrThrow: jest.fn((key: string) => (key === "TELEGRAM_BOT_TOKEN" ? "test-token" : undefined)),
     };
     usersService = { findByTelegramId: jest.fn().mockResolvedValue({ id: "user-1", name: "Anton" }) };
     aiService = { sayHello: jest.fn() };
@@ -56,7 +70,7 @@ describe("TelegramService", () => {
     service = new TelegramService(
       bot as any,
       { add: jest.fn() } as any,
-      { get: jest.fn(), getOrThrow: jest.fn() } as any,
+      configService as any,
       {} as any,
       { subscribe: jest.fn() } as any,
       usersService as any,
@@ -79,6 +93,10 @@ describe("TelegramService", () => {
     } as unknown as Context;
   });
 
+  afterEach(() => {
+    delete (globalThis as any).fetch;
+  });
+
   describe("sayHello", () => {
     it("sends the synthesized greeting as a voice message and removes the file", async () => {
       aiService.sayHello.mockResolvedValue(helloFilePath);
@@ -87,8 +105,8 @@ describe("TelegramService", () => {
       await service.sayHello(ctx);
 
       expect(aiService.sayHello).toHaveBeenCalledWith("Anton", AppLanguage.ENGLISH);
-      expect(fsMock.createReadStream).toHaveBeenCalledWith(helloFilePath);
-      expect(bot.telegram.sendVoice).toHaveBeenCalledWith(123, { source: { path: helloFilePath } });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][0]).toBe("https://api.telegram.org/bottest-token/sendVoice");
       expect(session.botMessageIds).toEqual([42]);
       expect(fsMock.unlinkSync).toHaveBeenCalledWith(helloFilePath);
       expect(ctx.reply).not.toHaveBeenCalled();
@@ -100,7 +118,7 @@ describe("TelegramService", () => {
       await service.sayHello(ctx);
 
       expect(ctx.reply).toHaveBeenCalledWith("Hello, Anton!");
-      expect(bot.telegram.sendVoice).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
       expect(fsMock.unlinkSync).not.toHaveBeenCalled();
     });
 
@@ -111,16 +129,17 @@ describe("TelegramService", () => {
 
       expect(translate.t).toHaveBeenCalledWith("telegram.errors.greeting_failed", { lang: AppLanguage.ENGLISH });
       expect(ctx.reply).toHaveBeenCalledWith("translated greeting failed message");
-      expect(bot.telegram.sendVoice).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("cleans up the audio file when sending the voice message fails", async () => {
       aiService.sayHello.mockResolvedValue(helloFilePath);
       mockFsStore.set(helloFilePath, Buffer.from("ogg"));
-      bot.telegram.sendVoice.mockRejectedValue(new Error("telegram api error"));
+      fetchMock.mockRejectedValue(new Error("telegram api error"));
 
       await service.sayHello(ctx);
 
+      expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(fsMock.unlinkSync).toHaveBeenCalledWith(helloFilePath);
       expect(ctx.reply).toHaveBeenCalledWith("translated greeting failed message");
     });
@@ -128,13 +147,13 @@ describe("TelegramService", () => {
     it("retries once when the voice upload fails with a transient network error", async () => {
       aiService.sayHello.mockResolvedValue(helloFilePath);
       mockFsStore.set(helloFilePath, Buffer.from("ogg"));
-      bot.telegram.sendVoice
-        .mockRejectedValueOnce(new Error("request to https://api.telegram.org failed, reason: socket hang up"))
-        .mockResolvedValueOnce({ message_id: 42 });
+      fetchMock
+        .mockRejectedValueOnce(new Error("fetch failed"))
+        .mockResolvedValueOnce({ json: async () => ({ ok: true, result: { message_id: 42 } }) });
 
       await service.sayHello(ctx);
 
-      expect(bot.telegram.sendVoice).toHaveBeenCalledTimes(2);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(session.botMessageIds).toEqual([42]);
       expect(ctx.reply).not.toHaveBeenCalled();
       expect(fsMock.unlinkSync).toHaveBeenCalledWith(helloFilePath);

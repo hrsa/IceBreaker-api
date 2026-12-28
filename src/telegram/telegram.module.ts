@@ -28,7 +28,6 @@ import { TelegramMessageProcessor } from "./telegram-message.processor";
 import { GameGenerationState } from "./states/game-generation.state";
 import { AIModule } from "../ai/ai.module";
 import { session } from "telegraf";
-import * as https from "node:https";
 import { RedisPubSubModule } from "../redis-pub-sub/redis-pub-sub.module";
 import { BroadcastState } from "./states/broadcast.state";
 
@@ -54,13 +53,6 @@ import { BroadcastState } from "./states/broadcast.state";
           token: configService.get<string>("TELEGRAM_BOT_TOKEN"),
           middlewares: [redisSessionService.middleware()],
           include: [TelegramModule],
-          options: {
-            telegram: {
-              // Telegram drops idle keep-alive connections, and reusing a stale
-              // socket fails uploads with "socket hang up". Use a fresh connection per call.
-              agent: new https.Agent({ keepAlive: false }),
-            },
-          },
         };
 
         if (appEnv === "production") {
