@@ -241,6 +241,8 @@ export class AIService {
       headers: {
         Authorization: `Bearer ${this.configService.get<string>("MISTRAL_API_KEY")}`,
         "Content-Type": "application/json",
+        // The org opted out of Mistral's input moderation for speech generation.
+        "x-mistral-bypass-guardrails": "true",
       },
       body: JSON.stringify({
         model: this.ttsModel,

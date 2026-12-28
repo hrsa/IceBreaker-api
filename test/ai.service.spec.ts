@@ -238,6 +238,7 @@ describe("AIService", () => {
 
       expect(fetchMock).toHaveBeenCalledTimes(1);
       const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+      expect(fetchMock.mock.calls[0][1].headers["x-mistral-bypass-guardrails"]).toBe("true");
       expect(body.voice_id).toBe("01a2bcf5-42e5-74bc-8061-2858441b768a");
       expect(body.expressiveness).toBe(4.0);
       expect(body.input).toBe("[emotion=tired] " + REWRITTEN);
