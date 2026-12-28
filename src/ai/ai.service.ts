@@ -77,7 +77,7 @@ export class AIService {
   }
 
   private get ttsModel(): string {
-    return this.configService.get<string>("AI_TTS_MODEL") ?? "voxtral-mini-tts-3-0";
+    return this.configService.get<string>("AI_TTS_MODEL") ?? "voxtral-mini-tts-3-1";
   }
 
   async translateText(text: string, targetLanguage: string): Promise<string> {

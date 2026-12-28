@@ -100,7 +100,7 @@ describe("AIService", () => {
       expect(init.headers.Authorization).toBe("Bearer test-key");
       const body = JSON.parse(init.body);
       expect(body).toEqual({
-        model: "voxtral-mini-tts-3-0",
+        model: "voxtral-mini-tts-3-1",
         input: `[emotion=happy] ${GREETING_TEXT}`,
         voice_id: "en_paul_happy",
         response_format: "opus",
