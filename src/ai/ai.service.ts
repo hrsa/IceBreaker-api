@@ -55,8 +55,38 @@ const DEFAULT_TTS_VOICES: Record<AppLanguage, string> = {
 
 const KONTORKA_VOICE_ID = "01a2bcf5-42e5-74bc-8061-2858441b768a";
 const KONTORKA_EXPRESSIVENESS = 4.0;
-const KONTORKA_STYLE_TAG = "[emotion=tired]";
 const MAX_TTS_INPUT_LENGTH = 4000;
+const KONTORKA_MOODS = [
+  "amused",
+  "angry",
+  "anxious",
+  "apologetic",
+  "assertive",
+  "bored",
+  "calm",
+  "confident",
+  "confused",
+  "curious",
+  "determined",
+  "disappointed",
+  "disgusted",
+  "excited",
+  "frustrated",
+  "happy",
+  "playful",
+  "proud",
+  "reflective",
+  "resigned",
+  "sad",
+  "sarcastic",
+  "skeptical",
+  "somber",
+  "surprised",
+  "tense",
+  "tired",
+  "urgent",
+  "wistful",
+];
 
 @Injectable()
 export class AIService {
@@ -180,15 +210,17 @@ export class AIService {
     }
   }
 
-  async kontorka(text: string): Promise<string> {
+  async kontorka(text: string, mood = ""): Promise<string> {
     const rewritten = await this.rewriteKontorka(text);
     const input = rewritten.length > MAX_TTS_INPUT_LENGTH ? rewritten.slice(0, MAX_TTS_INPUT_LENGTH) : rewritten;
+    // Recognized moods get an emotion tag; anything else stays neutral (no tag).
+    const styleTag = KONTORKA_MOODS.includes(mood) ? `[emotion=${mood}]` : "";
 
     try {
       const audioBuffer = await this.synthesizeSpeech(input, AppLanguage.RUSSIAN, {
         voiceId: KONTORKA_VOICE_ID,
         expressiveness: KONTORKA_EXPRESSIVENESS,
-        styleTag: KONTORKA_STYLE_TAG,
+        styleTag,
       });
 
       const filename = `Kontorka-${Date.now()}.ogg`;

@@ -228,7 +228,7 @@ describe("AIService", () => {
     it("rewrites with mistral-5-flash and synthesizes with the custom voice", async () => {
       openaiMock.chat.completions.create.mockResolvedValue({ choices: [{ message: { content: REWRITTEN } }] });
 
-      const filePath = await service.kontorka("original text");
+      const filePath = await service.kontorka("original text", "tired");
 
       const call = openaiMock.chat.completions.create.mock.calls[0][0];
       expect(call.model).toBe("mistral-5-flash");
@@ -285,7 +285,34 @@ describe("AIService", () => {
       await service.kontorka("original text");
 
       const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-      expect(body.input).toBe("[emotion=tired] " + REWRITTEN);
+      expect(body.input).toBe(REWRITTEN);
+    });
+
+    it("uses a neutral tone when no mood is given", async () => {
+      openaiMock.chat.completions.create.mockResolvedValue({ choices: [{ message: { content: REWRITTEN } }] });
+
+      await service.kontorka("original text");
+
+      const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+      expect(body.input).toBe(REWRITTEN);
+    });
+
+    it("falls back to a neutral tone for an unrecognized mood", async () => {
+      openaiMock.chat.completions.create.mockResolvedValue({ choices: [{ message: { content: REWRITTEN } }] });
+
+      await service.kontorka("original text", "sparkle");
+
+      const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+      expect(body.input).toBe(REWRITTEN);
+    });
+
+    it("applies a recognized mood tag", async () => {
+      openaiMock.chat.completions.create.mockResolvedValue({ choices: [{ message: { content: REWRITTEN } }] });
+
+      await service.kontorka("original text", "excited");
+
+      const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+      expect(body.input).toBe("[emotion=excited] " + REWRITTEN);
     });
   });
 });

@@ -270,7 +270,7 @@ export class TelegramService {
     );
   }
 
-  async kontorka(ctx: Context, text: string) {
+  async kontorka(ctx: Context, text: string, mood = "") {
     if (!ctx.chat) {
       return;
     }
@@ -278,7 +278,7 @@ export class TelegramService {
     const lang = ctx.session.language;
     await this.replyWithVoice(
       ctx,
-      () => this.aiService.kontorka(text),
+      () => this.aiService.kontorka(text, mood),
       error =>
         error instanceof KontorkaSynthesisError ? error.rewrittenText : this.translate.t("telegram.errors.greeting_failed", { lang })
     );

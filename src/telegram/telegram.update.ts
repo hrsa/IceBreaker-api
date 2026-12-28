@@ -333,7 +333,7 @@ export class TelegramUpdate {
     await this.telegramService.sayHello(ctx);
   }
 
-  @Command("kontorka")
+  @Command(new RegExp("^/kontorka(-[a-z-]+)?(@[a-zA-Z]+)?( |$)", "i"))
   async handleKontorka(@Ctx() ctx: Context) {
     const isAdmin = await this.telegramService.userIsAdmin(ctx);
     if (!isAdmin) {
@@ -347,7 +347,15 @@ export class TelegramUpdate {
       await ctx.reply(this.translate.t("telegram.kontorka.usage", { lang: ctx.session.language }));
       return;
     }
-    await this.telegramService.kontorka(ctx, text);
+    await this.telegramService.kontorka(ctx, text, this.extractCommandMood(ctx));
+  }
+
+  private extractCommandMood(ctx: Context): string {
+    const messageText = ((ctx.message as { text?: string } | undefined)?.text ?? "").trim();
+    const token = messageText.split(" ")[0] ?? "";
+    const command = (token.split("@")[0] ?? "").toLowerCase();
+    const suffix = command.slice("/kontorka".length);
+    return suffix.startsWith("-") ? suffix.slice(1) : "";
   }
 
   private extractCommandText(ctx: Context): string {

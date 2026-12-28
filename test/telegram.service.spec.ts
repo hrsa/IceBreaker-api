@@ -173,9 +173,9 @@ describe("TelegramService", () => {
       aiService.kontorka.mockResolvedValue(kontorkaFilePath);
       mockFsStore.set(kontorkaFilePath, Buffer.from("ogg"));
 
-      await service.kontorka(ctx, "some text");
+      await service.kontorka(ctx, "some text", "excited");
 
-      expect(aiService.kontorka).toHaveBeenCalledWith("some text");
+      expect(aiService.kontorka).toHaveBeenCalledWith("some text", "excited");
       expect(ctx.reply).toHaveBeenCalledWith("telegram.thinking");
       expect(bot.telegram.deleteMessage).toHaveBeenCalledWith(123, 99);
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -188,6 +188,7 @@ describe("TelegramService", () => {
 
       await service.kontorka(ctx, "some text");
 
+      expect(aiService.kontorka).toHaveBeenCalledWith("some text", "");
       expect(bot.telegram.editMessageText).toHaveBeenCalledWith(123, 99, undefined, "Переписанный текст");
       expect(session.botMessageIds).toEqual([99]);
       expect(fetchMock).not.toHaveBeenCalled();
