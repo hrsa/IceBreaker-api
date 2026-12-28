@@ -35,7 +35,7 @@ function stripMarkdown(text: string): string {
 }
 
 const DEFAULT_TTS_VOICES: Record<AppLanguage, string> = {
-  [AppLanguage.ENGLISH]: "en_paul_happy",
+  [AppLanguage.ENGLISH]: "voice_1787",
   [AppLanguage.RUSSIAN]: "voice_3132",
   [AppLanguage.FRENCH]: "fr_marie_happy",
   [AppLanguage.ITALIAN]: "voice_482",

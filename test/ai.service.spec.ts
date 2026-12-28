@@ -102,7 +102,7 @@ describe("AIService", () => {
       expect(body).toEqual({
         model: "voxtral-mini-tts-3-1",
         input: `[emotion=happy] ${GREETING_TEXT}`,
-        voice_id: "en_paul_happy",
+        voice_id: "voice_1787",
         response_format: "opus",
       });
 
