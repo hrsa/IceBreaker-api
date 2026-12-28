@@ -266,5 +266,25 @@ describe("AIService", () => {
       await expect(service.kontorka("original text")).rejects.toThrow("empty content");
       expect(fetchMock).not.toHaveBeenCalled();
     });
+
+    it("extracts the text part when a reasoning model returns content parts", async () => {
+      openaiMock.chat.completions.create.mockResolvedValue({
+        choices: [
+          {
+            message: {
+              content: [
+                { type: "thinking", thinking: [{ type: "text", text: "let me think..." }] },
+                { type: "text", text: REWRITTEN },
+              ],
+            },
+          },
+        ],
+      });
+
+      await service.kontorka("original text");
+
+      const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+      expect(body.input).toBe("[emotion=tired] " + REWRITTEN);
+    });
   });
 });

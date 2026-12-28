@@ -210,7 +210,16 @@ export class AIService {
         { role: "user", content: text },
       ],
     });
-    const rewritten = response.choices[0].message.content?.trim();
+    // Reasoning models return content as an array of parts (thinking + text).
+    const content = response.choices[0].message.content as unknown as string | Array<{ type: string; text?: string }> | null;
+    const rewritten = (
+      Array.isArray(content)
+        ? content
+            .filter(part => part.type === "text")
+            .map(part => part.text ?? "")
+            .join("")
+        : content
+    )?.trim();
     if (!rewritten) {
       throw new Error("Kontorka rewrite returned empty content");
     }

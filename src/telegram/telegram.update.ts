@@ -335,14 +335,15 @@ export class TelegramUpdate {
 
   @Command("kontorka")
   async handleKontorka(@Ctx() ctx: Context) {
-    await this.telegramService.deleteUserMessage(ctx);
     const isAdmin = await this.telegramService.userIsAdmin(ctx);
     if (!isAdmin) {
+      await this.telegramService.deleteUserMessage(ctx);
       await ctx.reply(this.translate.t("telegram.kontorka.not_allowed", { lang: ctx.session.language }));
       return;
     }
     const text = this.extractCommandText(ctx);
     if (!text) {
+      await this.telegramService.deleteUserMessage(ctx);
       await ctx.reply(this.translate.t("telegram.kontorka.usage", { lang: ctx.session.language }));
       return;
     }
