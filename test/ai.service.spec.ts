@@ -224,6 +224,8 @@ describe("AIService", () => {
 
   describe("kontorka", () => {
     const REWRITTEN = "В Конторке сегодня спокойно. Батракан отработал усердно.";
+    const ACUTE = "\u0301";
+    const REWRITTEN_TTS = `В Конто${ACUTE}рке сегодня спокойно. Батрака${ACUTE}н отработал усердно.`;
 
     it("rewrites with mistral-5-flash and synthesizes with the custom voice", async () => {
       openaiMock.chat.completions.create.mockResolvedValue({ choices: [{ message: { content: REWRITTEN } }] });
@@ -241,7 +243,7 @@ describe("AIService", () => {
       expect(fetchMock.mock.calls[0][1].headers["x-mistral-bypass-guardrails"]).toBe("true");
       expect(body.voice_id).toBe("01a2bcf5-42e5-74bc-8061-2858441b768a");
       expect(body.expressiveness).toBe(4.0);
-      expect(body.input).toBe("[emotion=tired] " + REWRITTEN);
+      expect(body.input).toBe("[emotion=tired] " + REWRITTEN_TTS);
       expect(body.response_format).toBe("opus");
 
       expect(filePath).toMatch(/Kontorka-\d+\.ogg$/);
@@ -285,7 +287,7 @@ describe("AIService", () => {
       await service.kontorka("original text");
 
       const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-      expect(body.input).toBe(REWRITTEN);
+      expect(body.input).toBe(REWRITTEN_TTS);
     });
 
     it("uses a neutral tone when no mood is given", async () => {
@@ -294,7 +296,7 @@ describe("AIService", () => {
       await service.kontorka("original text");
 
       const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-      expect(body.input).toBe(REWRITTEN);
+      expect(body.input).toBe(REWRITTEN_TTS);
     });
 
     it("falls back to a neutral tone for an unrecognized mood", async () => {
@@ -303,7 +305,7 @@ describe("AIService", () => {
       await service.kontorka("original text", "sparkle");
 
       const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-      expect(body.input).toBe(REWRITTEN);
+      expect(body.input).toBe(REWRITTEN_TTS);
     });
 
     it("applies a recognized mood tag", async () => {
@@ -312,7 +314,7 @@ describe("AIService", () => {
       await service.kontorka("original text", "excited");
 
       const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-      expect(body.input).toBe("[emotion=excited] " + REWRITTEN);
+      expect(body.input).toBe("[emotion=excited] " + REWRITTEN_TTS);
     });
   });
 });

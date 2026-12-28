@@ -12,6 +12,7 @@ import { GameGenerationCompletedEvent } from "./events/game-generation-completed
 import * as path from "node:path";
 import * as fs from "node:fs";
 import { KONTORKA_PROMPT } from "./prompts/kontorka-prompt";
+import { applyKontorkaStresses } from "./kontorka-stresses";
 
 export class GreetingSynthesisError extends Error {
   constructor(
@@ -212,7 +213,7 @@ export class AIService {
 
   async kontorka(text: string, mood = ""): Promise<string> {
     const rewritten = await this.rewriteKontorka(text);
-    const input = rewritten.length > MAX_TTS_INPUT_LENGTH ? rewritten.slice(0, MAX_TTS_INPUT_LENGTH) : rewritten;
+    const input = applyKontorkaStresses(rewritten.length > MAX_TTS_INPUT_LENGTH ? rewritten.slice(0, MAX_TTS_INPUT_LENGTH) : rewritten);
     // Recognized moods get an emotion tag; anything else stays neutral (no tag).
     const styleTag = KONTORKA_MOODS.includes(mood) ? `[emotion=${mood}]` : "";
 
