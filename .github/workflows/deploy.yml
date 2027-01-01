@@ -374,6 +374,8 @@ jobs:
             
             chmod +x /var/www/backup-and-upload.sh
 
+            crontab -l 2>/dev/null > /tmp/cron-backup || true
+
             CRON_START="# BEGIN ICEMELTER MANAGED CRON"
             CRON_END="# END ICEMELTER MANAGED CRON"
 
@@ -397,7 +399,7 @@ jobs:
             docker compose up -d caddy
 
             echo "Waiting for application to be healthy..."
-            HOST=$(grep -E '^HOST=' /var/www/.env | cut -d= -f2-)
+            HOST=$(grep -E '^HOST=' /var/www/.env | cut -d= -f2- | tr -d '\r')
             HOST=${HOST:-icemelter.app}
             timeout=120
             until curl -s -f --resolve ${HOST}:443:127.0.0.1 https://${HOST}/api/health > /dev/null || [ $timeout -le 0 ]
@@ -409,8 +411,12 @@ jobs:
             
             if [ $timeout -le 0 ]; then
               echo "Application failed to start in time, rolling back..."
+              echo "Last health check attempt:"
+              curl -m 10 --resolve ${HOST}:443:127.0.0.1 https://${HOST}/api/health 2>&1 | tail -5 || true
               docker compose down
               mv docker-compose.yml.backup docker-compose.yml
+              crontab /tmp/cron-backup 2>/dev/null || true
+              rm -f /tmp/cron-backup
               if docker compose config --services | grep -qx caddy; then
                 docker compose up -d caddy
               else
@@ -420,5 +426,6 @@ jobs:
             else
               echo "Application is healthy!"
               docker compose exec api npm run migration:runprod || { echo "Database migration failed, deploy aborted"; exit 1; }
+              rm -f /tmp/cron-backup
               find /var/www -name "docker-compose.yml.backup*" -type f -mtime +7 -delete
             fi
