@@ -417,11 +417,7 @@ jobs:
               mv docker-compose.yml.backup docker-compose.yml
               crontab /tmp/cron-backup 2>/dev/null || true
               rm -f /tmp/cron-backup
-              if docker compose config --services | grep -qx caddy; then
-                docker compose up -d caddy
-              else
-                docker compose up -d nginx
-              fi
+              docker compose up -d caddy
               exit 1
             else
               echo "Application is healthy!"
