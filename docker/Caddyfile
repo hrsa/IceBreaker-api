@@ -1,0 +1,47 @@
+{
+	email {$ADMIN_EMAIL}
+}
+
+icemelter.app, www.icemelter.app {
+	encode zstd gzip
+
+	# site level so /api/ responses carry these too; the old nginx
+	# location-level add_header shadowed the server-level security headers there
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		-Server
+	}
+
+	# handle_path strips the /api prefix like the old nginx proxy_pass did;
+	# the app has no global prefix, so handle without the strip breaks every route
+	handle_path /api/* {
+		reverse_proxy api:3000 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+			# mirrors the nginx 60s proxy timeouts for mobile clients
+			transport http {
+				dial_timeout 60s
+				read_timeout 60s
+				write_timeout 60s
+			}
+		}
+	}
+
+	handle {
+		root * /usr/share/caddy/html
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+utb.icemelter.app {
+	reverse_proxy utb-bot:8081 {
+		transport http {
+			dial_timeout 60s
+			read_timeout 60s
+			write_timeout 60s
+		}
+	}
+}

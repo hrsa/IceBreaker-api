@@ -72,8 +72,7 @@ jobs:
     needs: build-frontend
     outputs:
       api-image: ${{ env.DOCKER_HUB_USERNAME }}/icemelter-api:${{ env.VERSION }}
-      nginx-image: ${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx:${{ env.VERSION }}
-      nginx-no-ssl-image: ${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx-no-ssl:${{ env.VERSION }}
+      caddy-image: ${{ env.DOCKER_HUB_USERNAME }}/icemelter-caddy:${{ env.VERSION }}
 
     steps:
       - name: Checkout main repository
@@ -256,39 +255,17 @@ jobs:
           cache-to: type=registry,ref=${{ env.DOCKER_HUB_USERNAME }}/icemelter-api:buildcache,mode=max
 
 
-      - name: Build and push Nginx image
+      - name: Build and push Caddy image
         uses: docker/build-push-action@v7
         with:
           context: ./backend
-          file: ./backend/docker/nginx.dockerfile
-          target: prod
+          file: ./backend/docker/caddy.dockerfile
           push: true
           tags: |
-            ${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx:${{ env.VERSION }}
-            ${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx:latest
-          build-args: |
-            UID=1001
-            GID=1001
-            USER=anton
-          cache-from: type=registry,ref=${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx:buildcache
-          cache-to: type=registry,ref=${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx:buildcache,mode=max
-
-      - name: Build and push Nginx No-SSL image
-        uses: docker/build-push-action@v7
-        with:
-          context: ./backend
-          file: ./backend/docker/nginx.dockerfile
-          target: no-ssl
-          push: true
-          tags: |
-            ${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx-no-ssl:${{ env.VERSION }}
-            ${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx-no-ssl:latest
-          build-args: |
-            UID=1001
-            GID=1001
-            USER=anton
-          cache-from: type=registry,ref=${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx-no-ssl:buildcache
-          cache-to: type=registry,ref=${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx-no-ssl:buildcache,mode=max
+            ${{ env.DOCKER_HUB_USERNAME }}/icemelter-caddy:${{ env.VERSION }}
+            ${{ env.DOCKER_HUB_USERNAME }}/icemelter-caddy:latest
+          cache-from: type=registry,ref=${{ env.DOCKER_HUB_USERNAME }}/icemelter-caddy:buildcache
+          cache-to: type=registry,ref=${{ env.DOCKER_HUB_USERNAME }}/icemelter-caddy:buildcache,mode=max
 
       - name: Clean up
         working-directory: backend
@@ -310,8 +287,7 @@ jobs:
         run: |
           cd backend
           sed -i "s|hrsa/icemelter-api:production|${{ env.DOCKER_HUB_USERNAME }}/icemelter-api:${{ env.VERSION }}|g" docker-compose-prod.yml
-          sed -i "s|hrsa/icemelter-nginx:production|${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx:${{ env.VERSION }}|g" docker-compose-prod.yml
-          sed -i "s|hrsa/icemelter-nginx-no-ssl:production|${{ env.DOCKER_HUB_USERNAME }}/icemelter-nginx-no-ssl:${{ env.VERSION }}|g" docker-compose-prod.yml
+          sed -i "s|hrsa/icemelter-caddy:production|${{ env.DOCKER_HUB_USERNAME }}/icemelter-caddy:${{ env.VERSION }}|g" docker-compose-prod.yml
 
       - name: Create backend .env file
         working-directory: backend
@@ -377,14 +353,12 @@ jobs:
           echo "${{ env.SERVER_SSH_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
 
-      - name: Copy backup script, SSL renewal script, docker-compose and .env files to the server
+      - name: Copy backup script, docker-compose and .env files to the server
         working-directory: backend
         run: |
-          chmod +x renew-ssl.sh
           scp -o StrictHostKeyChecking=no .env ${{ env.SERVER_USER }}@${{ env.SERVER_HOST }}:/var/www
           scp -o StrictHostKeyChecking=no docker-compose-prod.yml ${{ env.SERVER_USER }}@${{ env.SERVER_HOST }}:/var/www
           scp -o StrictHostKeyChecking=no backup-and-upload.sh ${{ env.SERVER_USER }}@${{ env.SERVER_HOST }}:/var/www
-          scp -o StrictHostKeyChecking=no renew-ssl.sh ${{ env.SERVER_USER }}@${{ env.SERVER_HOST }}:/var/www
 
       - name: Deploy to server
         uses: appleboy/ssh-action@master
@@ -399,7 +373,6 @@ jobs:
             fi
             
             chmod +x /var/www/backup-and-upload.sh
-            chmod +x /var/www/renew-ssl.sh
 
             CRON_START="# BEGIN ICEMELTER MANAGED CRON"
             CRON_END="# END ICEMELTER MANAGED CRON"
@@ -410,7 +383,6 @@ jobs:
             $CRON_START
             0 2 * * * /var/www/backup-and-upload.sh create > /var/log/backup.log 2>&1
             0 3 30 * * /var/www/backup-and-upload.sh cleanup > /var/log/cleanup.log 2>&1
-            0 3 * * * /var/www/renew-ssl.sh >> /var/log/icemelter-certbot-renew.log 2>&1
             $CRON_END
             EOF
 
@@ -422,11 +394,13 @@ jobs:
             docker image prune -f
             docker compose pull
             
-            docker compose up -d nginx
-            
+            docker compose up -d caddy
+
             echo "Waiting for application to be healthy..."
+            HOST=$(grep -E '^HOST=' /var/www/.env | cut -d= -f2-)
+            HOST=${HOST:-icemelter.app}
             timeout=120
-            until curl -s -f http://${HOST:-localhost}/api/health > /dev/null || [ $timeout -le 0 ]
+            until curl -s -f --resolve ${HOST}:443:127.0.0.1 https://${HOST}/api/health > /dev/null || [ $timeout -le 0 ]
             do
               sleep 2
               ((timeout-=2))
@@ -437,7 +411,11 @@ jobs:
               echo "Application failed to start in time, rolling back..."
               docker compose down
               mv docker-compose.yml.backup docker-compose.yml
-              docker compose up -d nginx
+              if docker compose config --services | grep -qx caddy; then
+                docker compose up -d caddy
+              else
+                docker compose up -d nginx
+              fi
               exit 1
             else
               echo "Application is healthy!"

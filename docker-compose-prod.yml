@@ -10,9 +10,9 @@ volumes:
     driver: local
   redis_data:
     driver: local
-  certbot_letsencrypt_data:
+  caddy_data:
     driver: local
-  certbot_www_data:
+  caddy_config:
     driver: local
   logs:
     driver: local
@@ -22,80 +22,27 @@ volumes:
 
 services:
 
-  certbot:
-    image: certbot/certbot:latest
-    restart: no
-    container_name: certbot
-    volumes:
-      - certbot_letsencrypt_data:/etc/letsencrypt
-      - certbot_www_data:/tmp/letsencrypt
-    command:
-      - "certonly"
-      - "--webroot"
-      - "--agree-tos"
-      - "--renew-by-default"
-      - "--preferred-challenges"
-      - "http-01"
-      - "--server"
-      - "https://acme-v02.api.letsencrypt.org/directory"
-      - "--text"
-      - "--email=${ADMIN_EMAIL}"
-      - "-w"
-      - "/tmp/letsencrypt"
-      - "-d"
-      - "${HOST},www.${HOST}"
-      - "-d"
-      - "utb.${HOST}"
-    depends_on:
-      nginx-no-ssl:
-        condition: service_started
-
-  nginx-no-ssl:
-    image: hrsa/icemelter-nginx-no-ssl:production
+  caddy:
+    image: hrsa/icemelter-caddy:production
     build:
       context: .
-      dockerfile: ./docker/nginx.dockerfile
-      target: no-ssl
-      args:
-        - UID=${UID:-1001}
-        - GID=${GID:-1001}
-        - USER=${USER:-anton}
-    container_name: icemelter-nginx-no-ssl
-    volumes:
-      - certbot_letsencrypt_data:/etc/letsencrypt
-      - certbot_www_data:/var/www/certbot
-      - logs:/var/www/storage/logs
-    ports:
-      - "80:80"
-    networks:
-      - icemelter_network
-
-  nginx:
-    image: hrsa/icemelter-nginx:production
-    build:
-      context: .
-      dockerfile: ./docker/nginx.dockerfile
-      target: prod
-      args:
-        - UID=${UID:-1001}
-        - GID=${GID:-1001}
-        - USER=${USER:-anton}
+      dockerfile: ./docker/caddy.dockerfile
     restart: unless-stopped
-    container_name: icemelter-nginx
+    container_name: icemelter-caddy
+    environment:
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
     volumes:
-      - certbot_letsencrypt_data:/etc/letsencrypt
-      - certbot_www_data:/var/www/certbot
-      - logs:/var/www/storage/logs
+      - caddy_data:/data
+      - caddy_config:/config
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"
     depends_on:
       db:
         condition: service_healthy
       api:
         condition: service_healthy
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     networks:
       - icemelter_network
       - utb_proxy
