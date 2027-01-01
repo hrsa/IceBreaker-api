@@ -2,7 +2,11 @@
 	email {$ADMIN_EMAIL}
 }
 
-icemelter.app, www.icemelter.app {
+www.icemelter.app {
+	redir https://icemelter.app{uri} permanent
+}
+
+icemelter.app {
 	encode zstd gzip
 
 	# site level so /api/ responses carry these too; the old nginx
