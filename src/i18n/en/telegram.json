@@ -134,6 +134,7 @@
   "thinking": "Thinking…",
   "kontorka": {
     "usage": "Send me a text after /kontorka, and I'll rewrite it in the Kontorka style and read it aloud.",
-    "not_allowed": "This command is only available to IceMelter's administrator."
+    "not_allowed": "This command is only available to IceMelter's administrator.",
+    "moods": "Available moods: {moods}. Put one right after the command, like /kontorkaProud. Plain /kontorka and unrecognized moods use a neutral tone."
   }
 }

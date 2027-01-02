@@ -26,20 +26,6 @@ The application provides conversation starters, icebreaker questions, and intera
 ## Voice Commands
 
 - `/hello` - Get a voice greeting in your active language
-- `/kontorka <text>` - Rewrite the text in a narrative office style and read it aloud (admin only)
-- `/kontorka<Mood> <text>` - Same, with a specific mood, for example `/kontorkaProud` or `/kontorkaTired`
-
-### Allowed moods
-
-`/kontorka<Mood>` accepts these moods:
-
-`amused`, `angry`, `anxious`, `apologetic`, `assertive`, `bored`, `calm`,
-`confident`, `confused`, `curious`, `determined`, `disappointed`, `disgusted`,
-`excited`, `frustrated`, `happy`, `playful`, `proud`, `reflective`, `resigned`,
-`sad`, `sarcastic`, `skeptical`, `somber`, `surprised`, `tense`, `tired`,
-`urgent`, `wistful`
-
-Plain `/kontorka` and unrecognized moods fall back to a neutral tone.
 
 ## Prerequisites
 
