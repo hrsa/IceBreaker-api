@@ -134,6 +134,7 @@
   "thinking": "Sto pensando…",
   "kontorka": {
     "usage": "Mandami un testo dopo /kontorka: lo riscriverò in stile «Kontorka» e lo leggerò ad alta voce.",
-    "not_allowed": "Questo comando è disponibile solo per l'amministratore di IceMelter."
+    "not_allowed": "Questo comando è disponibile solo per l'amministratore di IceMelter.",
+    "moods": "Umori disponibili: {moods}. Aggiungine uno subito dopo il comando, ad esempio /kontorkaProud. /kontorka da solo e gli umori sconosciuti usano un tono neutro."
   }
 }

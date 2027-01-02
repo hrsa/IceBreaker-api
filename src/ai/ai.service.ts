@@ -13,6 +13,7 @@ import * as path from "node:path";
 import * as fs from "node:fs";
 import { KONTORKA_PROMPT } from "./prompts/kontorka-prompt";
 import { applyKontorkaStresses } from "./kontorka-stresses";
+import { KONTORKA_MOODS } from "./kontorka-moods";
 
 export class GreetingSynthesisError extends Error {
   constructor(
@@ -57,37 +58,6 @@ const DEFAULT_TTS_VOICES: Record<AppLanguage, string> = {
 const KONTORKA_VOICE_ID = "01a2bcf5-42e5-74bc-8061-2858441b768a";
 const KONTORKA_EXPRESSIVENESS = 4.0;
 const MAX_TTS_INPUT_LENGTH = 4000;
-const KONTORKA_MOODS = [
-  "amused",
-  "angry",
-  "anxious",
-  "apologetic",
-  "assertive",
-  "bored",
-  "calm",
-  "confident",
-  "confused",
-  "curious",
-  "determined",
-  "disappointed",
-  "disgusted",
-  "excited",
-  "frustrated",
-  "happy",
-  "playful",
-  "proud",
-  "reflective",
-  "resigned",
-  "sad",
-  "sarcastic",
-  "skeptical",
-  "somber",
-  "surprised",
-  "tense",
-  "tired",
-  "urgent",
-  "wistful",
-];
 
 @Injectable()
 export class AIService {

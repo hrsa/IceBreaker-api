@@ -1,6 +1,7 @@
 import { Context } from "telegraf";
 import { TelegramUpdate } from "../src/telegram/telegram.update";
 import { AppLanguage } from "../src/common/constants/app-language.enum";
+import { KONTORKA_MOODS } from "../src/ai/kontorka-moods";
 
 describe("TelegramUpdate /kontorka", () => {
   let update: TelegramUpdate;
@@ -111,5 +112,38 @@ describe("TelegramUpdate /kontorka", () => {
 
     expect(telegramService.kontorka).not.toHaveBeenCalled();
     expect(stateFactory.getState).toHaveBeenCalled();
+  });
+
+  describe("/kontorka_moods", () => {
+    it("replies with the not-allowed message for non-admins", async () => {
+      telegramService.userIsAdmin.mockResolvedValue(false);
+      const ctx = makeCtx("/kontorka_moods");
+
+      await update.handleKontorkaMoods(ctx);
+
+      expect(ctx.reply).toHaveBeenCalledWith("telegram.kontorka.not_allowed");
+    });
+
+    it("lists the moods for admins", async () => {
+      const ctx = makeCtx("/kontorka_moods");
+
+      await update.handleKontorkaMoods(ctx);
+
+      expect(translate.t).toHaveBeenCalledWith("telegram.kontorka.moods", {
+        args: { moods: KONTORKA_MOODS.join(", ") },
+        lang: AppLanguage.ENGLISH,
+      });
+      expect(ctx.reply).toHaveBeenCalledWith("telegram.kontorka.moods");
+    });
+
+    it("routes the moods command from the text handler instead of the kontorka handler", async () => {
+      const ctx = makeCtx("/kontorka_moods");
+
+      await update.handleMessage(ctx);
+
+      expect(telegramService.kontorka).not.toHaveBeenCalled();
+      expect(ctx.reply).toHaveBeenCalledWith("telegram.kontorka.moods");
+      expect(stateFactory.getState).not.toHaveBeenCalled();
+    });
   });
 });

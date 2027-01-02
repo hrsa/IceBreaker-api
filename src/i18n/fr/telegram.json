@@ -134,6 +134,7 @@
   "thinking": "Je réfléchis…",
   "kontorka": {
     "usage": "Envoie-moi un texte après /kontorka, et je le réécrirai à la manière de la « Kontorka » et le lirai à voix haute.",
-    "not_allowed": "Cette commande est réservée à l'administrateur d'IceMelter."
+    "not_allowed": "Cette commande est réservée à l'administrateur d'IceMelter.",
+    "moods": "Humeurs disponibles : {moods}. Ajoute-en une juste après la commande, par exemple /kontorkaProud. /kontorka seul et les humeurs inconnues utilisent un ton neutre."
   }
 }

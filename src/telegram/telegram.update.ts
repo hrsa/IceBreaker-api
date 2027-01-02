@@ -8,6 +8,7 @@ import { CategorySelectionState } from "./states/category-selection.state";
 import { I18nService } from "nestjs-i18n";
 import { ProfileSelectionState } from "./states/profile-selection.state";
 import { CardStatus } from "../card-preferences/entities/card-preference.entity";
+import { KONTORKA_MOODS } from "../ai/kontorka-moods";
 
 @Update()
 export class TelegramUpdate {
@@ -349,6 +350,21 @@ export class TelegramUpdate {
     await this.telegramService.kontorka(ctx, text, this.extractCommandMood(ctx));
   }
 
+  async handleKontorkaMoods(@Ctx() ctx: Context) {
+    await this.telegramService.deleteUserMessage(ctx);
+    const isAdmin = await this.telegramService.userIsAdmin(ctx);
+    if (!isAdmin) {
+      await ctx.reply(this.translate.t("telegram.kontorka.not_allowed", { lang: ctx.session.language }));
+      return;
+    }
+    await ctx.reply(
+      this.translate.t("telegram.kontorka.moods", {
+        args: { moods: KONTORKA_MOODS.join(", ") },
+        lang: ctx.session.language,
+      })
+    );
+  }
+
   private extractCommandMood(ctx: Context): string {
     const messageText = ((ctx.message as { text?: string } | undefined)?.text ?? "").trim();
     const token = messageText.split(" ")[0] ?? "";
@@ -372,6 +388,11 @@ export class TelegramUpdate {
   async handleMessage(@Ctx() ctx: Context) {
     const messageText = ((ctx.message as { text?: string } | undefined)?.text ?? "").trim();
     const lower = messageText.toLowerCase();
+    if (lower.startsWith("/kontorka_moods")) {
+      // Checked before the /kontorka branch: the moods command shares that prefix.
+      await this.handleKontorkaMoods(ctx);
+      return;
+    }
     if (lower.startsWith("/kontorka")) {
       // Routed by text, not by a command trigger: telegraf strips the slash
       // before matching, and mood suffixes are parsed from the raw text.
